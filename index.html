@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChordyV ACE Studio — AI Chord Transcriber &amp; 6-Stem Separator</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row select-none">
+
+  <!-- LEFT NAVIGATION RAIL (Fixed Height on Desktop) -->
+  <aside id="sidebarRail" class="relative w-full lg:w-72 lg:h-full console-chassis border-b lg:border-b-0 lg:border-r border-slate-800/80 flex flex-col justify-between shrink-0 z-30">
+    <!-- Vertical Edge-Latch -->
+    <button id="edgeLatchBtn" title="Snap Sidebar to Mini-Dock Rail"
+      class="hidden lg:flex edge-latch absolute -right-3 top-1/2 -translate-y-1/2 w-3.5 h-16 rounded-r-md flex-col items-center justify-center gap-1 cursor-pointer z-40 group">
+      <span class="w-1 h-1 rounded-full bg-sky-400 shadow-[0_0_6px_#38BDF8]"></span>
+      <svg id="latchArrowIcon" class="w-2.5 h-2.5 text-slate-300 group-hover:text-sky-300 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+      <span class="w-1 h-1 rounded-full bg-slate-600 group-hover:bg-sky-400"></span>
+    </button>
+
+    <!-- Scrollable Top & Middle Section if Viewport is Short -->
+    <div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+      <!-- Brand Header -->
+      <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#0B192C] border border-sky-400/45 shadow-[0_0_14px_rgba(56,189,248,0.22)] flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="/logo.png" alt="ChordyV Logo" class="w-full h-full object-cover scale-110" />
+          </div>
+          <div class="sidebar-label">
+            <div class="font-bold tracking-tight text-white text-[15px] leading-tight whitespace-nowrap">
+              ChordyV <span class="text-sky-400">ACE</span>
+            </div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-400 font-mono-tech mt-0.5">Studio v1.0</div>
+          </div>
+        </div>
+        <span id="tierToggleBtn" class="sidebar-label px-2 py-1 rounded-md text-[9px] font-mono-tech font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/40 shrink-0">
+          FREE TRIAL
+        </span>
+      </div>
+
+      <!-- New Scan Button -->
+      <div class="p-3.5 pb-2.5">
+        <button id="btnNewScan" title="New Audio Scan"
+          class="w-full tactile-btn-cyan py-2.5 px-3.5 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span class="sidebar-label whitespace-nowrap">NEW AUDIO SCAN</span>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="space-y-0.5">
+        <div class="sidebar-label px-4 py-1.5 text-[10px] font-mono-tech uppercase tracking-widest text-slate-500">Workspaces</div>
+
+        <button id="nav-grid" title="Chord Grid & t0"
+          class="nav-item active w-full px-4 py-2.5 text-left flex items-center justify-between text-xs font-medium text-slate-300 hover:text-white cursor-pointer">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>
+            </svg>
+            <span class="sidebar-label whitespace-nowrap">Chord Grid &amp; t0</span>
+          </span>
+          <span class="sidebar-label text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">4-BAR</span>
+        </button>
+
+        <button id="nav-stems" title="6-Stem & Minus One"
+          class="nav-item w-full px-4 py-2.5 text-left flex items-center justify-between text-xs font-medium text-slate-300 hover:text-white cursor-pointer">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
+            </svg>
+            <span class="sidebar-label whitespace-nowrap">6-Stem &amp; Minus One</span>
+          </span>
+          <span id="stemLockBadge" class="sidebar-label text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">PRO DL</span>
+        </button>
+
+        <button id="nav-plans" title="Plans & Top-Up"
+          class="nav-item w-full px-4 py-2.5 text-left flex items-center justify-between text-xs font-medium text-slate-300 hover:text-white cursor-pointer">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            <span class="sidebar-label whitespace-nowrap">Plans &amp; Top-Up</span>
+          </span>
+        </button>
+      </nav>
+
+      <!-- Ecosystem & Quick Guide Card -->
+      <div class="sidebar-label mt-4 mb-3 px-4">
+        <div class="p-3 rounded-xl bg-gradient-to-br from-slate-900/95 to-[#080E1C] border border-slate-800/90 space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg overflow-hidden bg-[#0B192C] border border-sky-400/40 shadow-[0_0_12px_rgba(56,189,248,0.18)] shrink-0">
+              <img src="/logo.png" alt="ChordyV App" class="w-full h-full object-cover scale-110" />
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white leading-tight truncate">ChordyV Chord Chart</div>
+              <div class="text-[10px] text-slate-400 truncate">Stage &amp; Live Gig Companion</div>
+            </div>
+          </div>
+
+          <a href="https://play.google.com/store" target="_blank" rel="noopener noreferrer"
+            class="w-full py-2 px-3 rounded-lg bg-[#050914] hover:bg-slate-900 border border-slate-700/80 hover:border-sky-400/50 flex items-center gap-2.5 transition">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#38BDF8" d="M3 2.5v19l10.5-9.5L3 2.5z"/>
+              <path fill="#34D399" d="M13.5 12L3 2.5l13.8 7.8L13.5 12z"/>
+              <path fill="#FBBF24" d="M16.8 13.7L13.5 12l3.3-1.7 3.7 2.1c.7.4.7 1 0 1.4l-3.7 2.1z"/>
+              <path fill="#F87171" d="M3 21.5L13.5 12l3.3 1.7L3 21.5z"/>
+            </svg>
+            <div class="leading-none">
+              <div class="text-[8px] uppercase tracking-wider text-slate-400">Get it on</div>
+              <div class="text-[11px] font-semibold text-white mt-0.5">Google Play</div>
+            </div>
+          </a>
+
+          <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between gap-2">
+            <button id="btnQuickGuide"
+              class="flex-1 py-1.5 px-2 rounded-lg tactile-btn text-[10px] font-semibold text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="w-3.5 h-3.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 inline-flex items-center justify-center font-mono-tech text-[9px] font-bold">?</span>
+              Quick Guide
+            </button>
+            <a href="https://chordyv.com" target="_blank" rel="noopener noreferrer"
+              class="flex-1 py-1.5 px-2 rounded-lg tactile-btn text-[10px] font-mono-tech font-semibold text-sky-400 hover:text-sky-300 text-center truncate">
+              chordyv.com ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Google Auth, Quota & Legal (Pinned at Bottom-Left) -->
+    <div class="p-3.5 border-t border-slate-800/80 space-y-2.5 shrink-0 overflow-hidden bg-[#0A1122]/60">
+      <div class="sidebar-label space-y-2.5">
+        <!-- State 1: Belum Login (Google Sign-In Button) -->
+        <div id="googleSignInWrapper" class="space-y-1.5">
+          <div id="googleSignInContainer" class="w-full flex justify-center min-h-[38px]"></div>
+          <p class="text-[10px] text-center text-slate-400">Sign in to claim <strong class="text-sky-400">2 Free Scan Credits</strong></p>
+        </div>
+
+        <!-- State 2: Sudah Login (User Profile Pill + Sign Out) -->
+        <div id="userProfileCard" class="hidden p-2.5 rounded-xl recessed-well border border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <img id="userAvatarImg" src="/logo.png" alt="User Avatar" referrerpolicy="no-referrer"
+              class="w-7 h-7 rounded-full border border-sky-400/40 object-cover shrink-0" />
+            <div class="min-w-0">
+              <div id="userNameText" class="text-[11px] font-bold text-white truncate">User</div>
+              <div id="userEmailText" class="text-[9px] font-mono-tech text-slate-400 truncate">user@gmail.com</div>
+            </div>
+          </div>
+          <button id="btnSignOut" title="Sign Out"
+            class="tactile-btn px-2 py-1 rounded-md text-[10px] font-mono-tech text-slate-300 hover:text-rose-300 shrink-0 cursor-pointer">
+            Out
+          </button>
+        </div>
+
+        <!-- Quota Meter -->
+        <div class="p-3 rounded-xl recessed-well">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span class="text-slate-400">Scan Credits</span>
+            <span id="quotaCounter" class="font-mono-tech font-bold text-sky-400">Sign In</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="quotaBarFill" class="h-full bg-gradient-to-r from-sky-400 to-amber-400 w-0 transition-all duration-300"></div>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-[10px] text-slate-400 font-mono-tech">
+            <span id="tierLimitLabel">Max 4m • Preview Stems</span>
+            <button id="btnTopUpShortcut" class="text-amber-300 hover:underline font-semibold cursor-pointer">Top-Up →</button>
+          </div>
+        </div>
+
+        <!-- Legal Links -->
+        <div class="pt-0.5 flex items-center justify-center gap-2 text-[10px] text-slate-500">
+          <button data-legal="Terms of Service" class="hover:text-slate-300 transition cursor-pointer">Terms</button>
+          <span>•</span>
+          <button data-legal="Privacy Policy" class="hover:text-slate-300 transition cursor-pointer">Privacy</button>
+          <span>•</span>
+          <button data-legal="Support & Contact" class="hover:text-slate-300 transition cursor-pointer">Support</button>
+        </div>
+      </div>
+
+      <button id="miniDockCreditPill" title="Scan Credits — Click to Top-Up"
+        class="hidden w-full py-2 rounded-lg recessed-well border border-sky-400/30 flex flex-col items-center justify-center cursor-pointer">
+        <span id="miniQuotaText" class="font-mono-tech text-xs font-bold text-sky-400">-</span>
+        <span class="text-[8px] font-mono-tech uppercase text-slate-400">CR</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE (Independent Scroll Region) -->
+  <main class="flex-1 flex flex-col min-w-0 min-h-0 lg:h-full lg:overflow-hidden">
+    <!-- Top Telemetry Strip -->
+    <header class="h-14 px-5 border-b border-slate-800/80 bg-[#091020]/90 backdrop-blur flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="sessionBadge" class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/30 text-sky-300 font-mono-tech text-[11px] font-semibold shrink-0">
+          DEMO MODE
+        </span>
+        <h1 id="activeTrackTitle" class="text-sm font-semibold text-white truncate">Demo_Session.mp3</h1>
+        <span id="activeTrackMeta" class="hidden md:inline-block text-xs font-mono-tech text-slate-400 shrink-0">Click New Audio Scan to upload</span>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="hidden xl:flex items-center gap-3 px-3 py-1 rounded-md recessed-well text-[11px] font-mono-tech">
+          <span class="text-slate-400">KEY: <strong id="detectedKeyText" class="text-white">Bm</strong></span>
+          <span class="text-slate-700">|</span>
+          <span class="text-slate-400">ENGINE t0: <strong id="engineT0Text" class="text-sky-400">0.84s</strong></span>
+        </div>
+
+        <button id="stageViewBtn" title="Toggle Full-Screen Stage View (Shortcut: F)"
+          class="tactile-btn px-3 py-1.5 rounded-lg text-xs font-mono-tech font-semibold text-slate-200 flex items-center gap-2 cursor-pointer">
+          <span id="stageLed" class="w-2 h-2 rounded-full bg-slate-600 transition-all"></span>
+          <span>STAGE VIEW</span>
+          <span class="hidden sm:inline text-[9px] px-1 rounded bg-slate-900 text-slate-400 border border-slate-700">F</span>
+        </button>
+
+        <button id="btnExtractChords" class="tactile-btn-gold px-3.5 py-1.5 rounded-lg text-xs tracking-wide flex items-center gap-1.5 cursor-pointer">
+          EXTRACT CHORDS
+        </button>
+      </div>
+    </header>
+
+    <!-- MASTER AUDIO TRANSPORT BAR (Visible on Grid & Stems Tabs) -->
+    <div id="masterTransportBar" class="px-5 py-2.5 border-b border-slate-800/80 bg-[#0A1122] flex items-center gap-3.5 shrink-0">
+      <button id="playPauseBtn" title="Play / Pause (Space)" class="tactile-btn-cyan w-9 h-9 rounded-lg flex items-center justify-center shrink-0 cursor-pointer">
+        <svg id="playIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+
+      <div class="recessed-well px-2.5 py-1 rounded-md font-mono-tech text-xs shrink-0">
+        <span id="currentTimeDisplay" class="text-sky-400 font-bold">00:00.00</span>
+        <span id="totalTimeDisplay" class="text-slate-500"> / 04:00.00</span>
+      </div>
+
+      <!-- Universal Scrub / Seek Bar -->
+      <div id="masterSeekBar" title="Click anywhere to seek" class="flex-1 h-2.5 rounded-full recessed-well overflow-hidden cursor-pointer relative group">
+        <div id="masterSeekFill" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 w-0 transition-[width] duration-75"></div>
+      </div>
+
+      <!-- Master Volume Control -->
+      <div class="hidden sm:flex items-center gap-2 recessed-well px-2.5 py-1 rounded-lg shrink-0">
+        <button id="btnMasterMute" title="Mute / Unmute Master Audio" class="text-slate-300 hover:text-sky-400 transition cursor-pointer">
+          <svg id="masterVolIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+          </svg>
+        </button>
+        <input id="masterVolSlider" type="range" min="0" max="100" value="90" title="Master Volume"
+          class="w-20 cursor-pointer" />
+        <span id="masterVolLabel" class="text-[10px] font-mono-tech text-slate-400 w-7 text-right">90%</span>
+      </div>
+
+      <button id="btnResetMix" title="Reset all Mute & Solo" class="hidden tactile-btn px-2.5 py-1 rounded-md text-[10px] font-mono-tech font-semibold text-slate-300 hover:text-amber-300 shrink-0 cursor-pointer">
+        RESET M/S
+      </button>
+    </div>
+
+    <!-- WORKSPACE 1: CHORD GRID & t0 -->
+    <section id="workspace-grid" class="flex-1 min-h-0 flex flex-col p-4 lg:p-5 gap-4 overflow-y-auto">
+      <div class="console-chassis rounded-xl p-4 space-y-3.5 shrink-0">
+        <div class="relative h-28 rounded-lg recessed-well overflow-hidden cursor-pointer" id="waveformContainer">
+          <canvas id="waveformCanvas" class="w-full h-full block"></canvas>
+
+          <div id="t0Marker" class="absolute top-0 bottom-0 w-0.5 bg-amber-400 shadow-[0_0_10px_#FBBF24] pointer-events-none z-10" style="left: 5%;">
+            <div class="px-2 py-0.5 bg-amber-400 text-slate-950 font-mono-tech text-[10px] font-extrabold rounded-br shadow whitespace-nowrap">
+              t0: <span id="t0BadgeVal">0.84s</span>
+            </div>
+          </div>
+
+          <div id="playheadCursor" class="absolute top-0 bottom-0 w-0.5 bg-sky-400 shadow-[0_0_12px_#38BDF8] pointer-events-none z-10" style="left: 0%;">
+            <div class="w-2.5 h-2.5 -ml-[4px] rounded-full bg-sky-300 border border-slate-950"></div>
+          </div>
+
+          <div class="absolute bottom-1.5 right-2.5 text-[10px] font-mono-tech text-slate-400 bg-slate-950/85 px-2 py-0.5 rounded border border-slate-800/80">
+            Click waveform to position playhead before clicking SET t0
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="recessed-well px-2.5 py-1 rounded-lg flex items-center gap-2">
+              <span class="text-[10px] font-mono-tech uppercase text-slate-400">BPM</span>
+              <input id="bpmInput" type="number" step="0.1" value="120.4"
+                class="w-16 bg-transparent font-mono-tech text-xs font-bold text-white focus:outline-none text-right" />
+            </div>
+
+            <div class="recessed-well px-2.5 py-1 rounded-lg flex items-center gap-2">
+              <span class="text-[10px] font-mono-tech uppercase text-slate-400">Meter</span>
+              <select id="meterSelect" class="bg-transparent font-mono-tech text-xs font-bold text-white focus:outline-none cursor-pointer">
+                <option value="4/4" class="bg-slate-900">4/4</option>
+                <option value="3/4" class="bg-slate-900">3/4</option>
+                <option value="6/8" class="bg-slate-900">6/8</option>
+              </select>
+            </div>
+
+            <div class="recessed-well p-1 rounded-lg flex items-center gap-1">
+              <button id="mode2Beat" class="px-2.5 py-1 rounded text-[11px] font-mono-tech font-semibold text-slate-400 hover:text-white cursor-pointer">2-BEAT</button>
+              <button id="mode4Beat" class="px-2.5 py-1 rounded text-[11px] font-mono-tech font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 cursor-pointer">4-BEAT</button>
+            </div>
+
+            <div class="recessed-well p-1 pl-2.5 rounded-lg flex items-center gap-1.5 border border-amber-400/25">
+              <span class="text-[10px] font-mono-tech uppercase text-amber-300">t0</span>
+              <input id="t0Input" type="number" step="0.01" value="0.84"
+                class="w-14 bg-transparent font-mono-tech text-xs font-bold text-white focus:outline-none text-right" />
+              <span class="text-[10px] font-mono-tech text-slate-500">s</span>
+              <button id="btnNudgeMinus" class="tactile-btn px-1.5 py-1 rounded text-[10px] font-mono-tech text-slate-300 cursor-pointer">-10ms</button>
+              <button id="btnNudgePlus" class="tactile-btn px-1.5 py-1 rounded text-[10px] font-mono-tech text-slate-300 cursor-pointer">+10ms</button>
+              <button id="btnSetT0" class="px-2.5 py-1 rounded text-[11px] font-mono-tech font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 transition cursor-pointer">SET t0</button>
+            </div>
+          </div>
+
+          <button id="recalcBtn" class="tactile-btn px-4 py-2 rounded-lg text-xs font-semibold text-sky-300 border-sky-400/40 flex items-center gap-2 cursor-pointer">
+            <svg id="recalcIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            RECALCULATE
+          </button>
+        </div>
+      </div>
+
+      <div class="console-chassis rounded-xl p-4 flex-1 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-white">4-Bar Chord Grid</span>
+            <span class="text-[11px] text-slate-400">• Single-click slot to seek • Double-click to edit chord</span>
+          </div>
+          <div class="flex items-center gap-2.5 text-[11px] font-mono-tech text-slate-400">
+            <span id="barsCountLabel">8 BARS LOADED</span>
+            <span class="text-slate-700">|</span>
+            <button id="btnToggleEditGrid" class="tactile-btn px-2.5 py-1 rounded text-[10px] font-bold text-slate-200 hover:text-amber-300 flex items-center gap-1.5 cursor-pointer">
+              <span>✎ EDIT CHORDS</span>
+            </button>
+            <button id="btnOpenImport" class="text-sky-400 hover:underline cursor-pointer">Import ChordyV Text</button>
+          </div>
+        </div>
+
+        <div id="chordGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE 2: 6-STEM & MINUS ONE -->
+    <section id="workspace-stems" class="hidden flex-1 min-h-0 flex-col p-4 lg:p-5 gap-4 overflow-y-auto">
+      <div class="console-chassis rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 shrink-0">
+        <div>
+          <h2 class="text-sm font-bold text-white">Multi-Track 6-Stem Isolation &amp; Minus One</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Preview isolated stems in browser. MP3 downloads are automatically purged after 2 hours.</p>
+        </div>
+        <div id="stemProBanner" class="flex items-center gap-3 px-3.5 py-2 rounded-lg bg-amber-500/10 border border-amber-400/30">
+          <span class="text-xs text-amber-200">Free Trial allows browser Mute/Solo preview. Upgrade to download 256kbps MP3 stems.</span>
+          <button id="btnUnlockStems" class="tactile-btn-gold px-3 py-1 rounded text-xs shrink-0 cursor-pointer">UNLOCK DOWNLOADS</button>
+        </div>
+      </div>
+      <div id="stemChannelsContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
+    </section>
+
+    <!-- WORKSPACE 3: UPLOAD & GATEKEEPER -->
+    <section id="workspace-upload" class="hidden flex-1 min-h-0 flex-col items-center justify-center p-6 overflow-y-auto">
+      <div class="console-chassis rounded-2xl p-6 max-w-xl w-full space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">New Audio Scan</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Multi-Layer Harmonic &amp; Deterministic DSP Engine</p>
+          </div>
+          <span class="px-2.5 py-1 rounded bg-sky-500/10 border border-sky-400/30 font-mono-tech text-xs text-sky-300">1 Credit / Track</span>
+        </div>
+
+        <!-- Peringatan Login Jika Belum Sign In -->
+        <div id="uploadSignInAlert" class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/40 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-amber-200">
+            <strong>Sign In Required:</strong> Sign in with Google on the left panel to unlock your <strong>2 Free Trial Credits</strong>.
+          </div>
+        </div>
+
+        <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
+        <div id="uploadDropzone"
+          class="recessed-well rounded-xl p-8 border-2 border-dashed border-slate-700 hover:border-sky-400/60 transition text-center cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-sky-500/10 border border-sky-400/30 flex items-center justify-center mx-auto mb-3 text-sky-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+          </div>
+          <div class="text-sm font-semibold text-white">Click to select audio file (MP3, WAV, FLAC, M4A)</div>
+          <div class="text-xs text-slate-400 mt-1"><span id="uploadDurationNote" class="text-amber-300">Max 4 minutes (Free Trial)</span></div>
+          <div id="selectedFileBadge" class="hidden mt-3 inline-block px-3 py-1 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono-tech text-xs"></div>
+        </div>
+
+        <label id="termsLabelBox" class="flex items-start gap-3 p-3 rounded-lg recessed-well cursor-pointer">
+          <input id="termsCheckbox" type="checkbox" class="mt-0.5 accent-sky-400 w-4 h-4 rounded">
+          <span class="text-xs text-slate-300 leading-relaxed">
+            I confirm that I own the rights or have permission to analyze this audio strictly for <strong>personal practice, music study, or non-commercial analysis</strong>.
+          </span>
+        </label>
+
+        <div class="flex items-center justify-end gap-3 pt-1">
+          <button id="btnCancelUpload" class="tactile-btn px-4 py-2 rounded-lg text-xs font-medium text-slate-300 cursor-pointer">Cancel</button>
+          <button id="startAnalyzeBtn" disabled class="px-5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-slate-500 cursor-not-allowed transition">
+            ANALYZE TRACK (1 CREDIT)
+          </button>
+        </div>
+
+        <!-- LIVE SCAN PROGRESS PANEL -->
+        <div id="analyzeProgressPanel" class="hidden recessed-well rounded-xl p-3.5 border border-sky-400/25 space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="analyzeStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#FBBF24] animate-pulse shrink-0"></span>
+              <span id="analyzeStageText" class="text-xs font-medium text-slate-200 truncate">Uploading &amp; conditioning audio...</span>
+            </div>
+            <span id="analyzeTimerText" class="font-mono-tech text-xs font-bold text-sky-400 shrink-0">00:00</span>
+          </div>
+
+          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800/80">
+            <div id="analyzeProgressBar"
+              class="h-full bg-gradient-to-r from-amber-500 via-amber-300 to-sky-400 rounded-full transition-all duration-500 ease-out analyze-bar-shimmer"
+              style="width: 5%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE 4: PLANS & TOP-UP -->
+    <section id="workspace-plans" class="hidden flex-1 min-h-0 flex-col items-center justify-center p-6 overflow-y-auto plans-ambient-stage">
+      <div class="max-w-4xl w-full space-y-6">
+        <div class="text-center space-y-1.5">
+          <span class="inline-block px-3 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/30 font-mono-tech text-[10px] uppercase tracking-widest text-amber-300">
+            Pay-As-You-Go Studio Credits
+          </span>
+          <h2 class="text-xl font-bold text-white tracking-tight">Unlock Full 6-Stem MP3 &amp; Minus One Exports</h2>
+          <p class="text-xs text-slate-400">No recurring monthly subscription. Your scan credits never expire.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="console-chassis rounded-xl p-5 flex flex-col justify-between backdrop-blur-sm">
+            <div>
+              <div class="text-xs font-mono-tech uppercase text-slate-400">Starter</div>
+              <div class="text-2xl font-bold text-white mt-1">Free Trial</div>
+              <div class="text-xs text-sky-400 font-mono-tech mt-0.5">2 Scan Credits on Google Sign-In</div>
+              <ul class="mt-4 space-y-2 text-xs text-slate-300">
+                <li>✓ Full 4-Bar Chord Grid &amp; t0 Calibration</li>
+                <li>✓ Unlimited CPU Recalculations</li>
+                <li>✓ ChordyV Text Export &amp; Import</li>
+                <li>✓ Browser Mute/Solo Stem Preview</li>
+                <li class="text-slate-500">✕ MP3 Stem &amp; Minus One Downloads</li>
+              </ul>
+            </div>
+            <div class="mt-6 w-full tactile-btn py-2 rounded-lg text-xs font-semibold text-slate-400 text-center">Included with Google Account</div>
+          </div>
+
+          <div class="console-chassis rounded-xl p-5 border-amber-400/60 shadow-[0_0_35px_rgba(212,175,55,0.14)] flex flex-col justify-between relative">
+            <span class="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-tech text-[10px] font-bold shadow">MOST POPULAR</span>
+            <div>
+              <div class="text-xs font-mono-tech uppercase text-amber-300">Gig Pack</div>
+              <div class="text-2xl font-bold text-white mt-1">15 Credits</div>
+              <div class="text-xs text-slate-300 font-mono-tech mt-0.5">Rp 49.000 / $3.50 One-Time</div>
+              <ul class="mt-4 space-y-2 text-xs text-slate-200">
+                <li>✓ Everything in Free Trial</li>
+                <li>✓ <strong>Full 6-Stem MP3 Downloads (256kbps)</strong></li>
+                <li>✓ <strong>No Vocals (Minus One) Export</strong></li>
+                <li>✓ Extended Track Duration up to 8 Mins</li>
+              </ul>
+            </div>
+            <button id="btnBuyGigPack" type="button" class="mt-6 w-full tactile-btn-gold py-2.5 rounded-lg text-xs text-center block cursor-pointer">TOP-UP 15 CREDITS</button>
+          </div>
+
+          <div class="console-chassis rounded-xl p-5 flex flex-col justify-between backdrop-blur-sm">
+            <div>
+              <div class="text-xs font-mono-tech uppercase text-sky-400">Producer Pack</div>
+              <div class="text-2xl font-bold text-white mt-1">50 Credits</div>
+              <div class="text-xs text-slate-400 font-mono-tech mt-0.5">Rp 129.000 / $9.00 One-Time</div>
+              <ul class="mt-4 space-y-2 text-xs text-slate-300">
+                <li>✓ All Pro Stem &amp; Minus One Exports</li>
+                <li>✓ Extended Track Duration up to 8 Mins</li>
+                <li>✓ Credits Never Expire</li>
+                <li>✓ Best Value per Track</li>
+              </ul>
+            </div>
+            <button id="btnBuyProducerPack" type="button" class="mt-6 w-full tactile-btn-cyan py-2.5 rounded-lg text-xs font-semibold text-center block cursor-pointer">TOP-UP 50 CREDITS</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: EXTRACT CHORDS -->
+  <div id="extractModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="console-chassis rounded-2xl max-w-xl w-full p-5 space-y-4 border border-amber-400/40">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-white">Extracted ChordyV Progression</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Empty slots formatted as sustain dots (.) — 4 bars per line</p>
+        </div>
+        <button id="btnCloseExtract" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <textarea id="extractedTextArea" rows="9" readonly
+        class="w-full recessed-well rounded-xl p-3.5 font-mono-tech text-xs text-sky-300 leading-relaxed focus:outline-none"></textarea>
+      <div class="flex items-center justify-between gap-3">
+        <span id="copyFeedback" class="text-xs text-emerald-400 font-mono-tech"></span>
+        <div class="flex items-center gap-2">
+          <button id="btnDownloadTxt" class="tactile-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-200 cursor-pointer">Download .TXT</button>
+          <button id="btnCopyExtracted" class="tactile-btn-gold px-4 py-2 rounded-lg text-xs cursor-pointer">Copy to Clipboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT CHORDS -->
+  <div id="importModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="console-chassis rounded-2xl max-w-xl w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Import ChordyV Text into Grid</h3>
+        <button id="btnCloseImport" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <textarea id="importTextArea" rows="6" placeholder="| C . . . | Am . . . | Dm . . . | G . . . |"
+        class="w-full recessed-well rounded-xl p-3.5 font-mono-tech text-xs text-white focus:outline-none"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btnCloseImportCancel" onclick="document.getElementById('importModal').classList.add('hidden')" class="tactile-btn px-3.5 py-2 rounded-lg text-xs text-slate-300 cursor-pointer">Cancel</button>
+        <button id="btnApplyImport" class="tactile-btn-cyan px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">Apply to Grid</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INFO / GUIDE -->
+  <div id="infoModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="console-chassis rounded-2xl max-w-md w-full p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="infoModalTitle" class="text-sm font-bold text-white">Quick Studio Guide</h3>
+        <button id="btnCloseInfo" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <div id="infoModalBody" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

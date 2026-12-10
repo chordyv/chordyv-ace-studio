@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+:root {
+  --bg-deep: #0B1324;
+  --bg-panel: #0F172A;
+  --bg-recessed: #080E1C;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --accent-cyan: #38BDF8;
+  --accent-gold: #D4AF37;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-deep);
+  color: #E2E8F0;
+  overflow-x: hidden;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Tactile 3D Hardware Surfaces */
+.console-chassis {
+  background: linear-gradient(180deg, #111C35 0%, #0B1324 100%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(2, 6, 23, 0.65);
+}
+
+.recessed-well {
+  background: #070D19;
+  border: 1px solid rgba(15, 23, 42, 0.95);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.tactile-btn {
+  background: linear-gradient(180deg, #1E293B 0%, #131C2E 100%);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.45);
+  transition: all 0.14s ease;
+}
+.tactile-btn:hover:not(:disabled) {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: linear-gradient(180deg, #243249 0%, #162238 100%);
+}
+.tactile-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.tactile-btn-cyan {
+  background: linear-gradient(180deg, #0284C7 0%, #0369A1 100%);
+  border: 1px solid #38BDF8;
+  color: #F8FAFC;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 16px rgba(56, 189, 248, 0.22);
+}
+.tactile-btn-cyan:hover {
+  background: linear-gradient(180deg, #0EA5E9 0%, #0284C7 100%);
+}
+
+.tactile-btn-gold {
+  background: linear-gradient(180deg, #D4AF37 0%, #B48A1E 100%);
+  border: 1px solid #FDE047;
+  color: #0B1324;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 18px rgba(212, 175, 55, 0.25);
+}
+.tactile-btn-gold:hover {
+  background: linear-gradient(180deg, #E2BE46 0%, #C59B27 100%);
+}
+
+/* Hardware Edge-Latch Handle */
+.edge-latch {
+  background: linear-gradient(180deg, #1E293B 0%, #0F172A 50%, #1E293B 100%);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: all 0.16s ease;
+}
+.edge-latch:hover {
+  border-color: #38BDF8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+#sidebarRail {
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+.nav-item {
+  border-left: 3px solid transparent;
+  transition: all 0.15s ease;
+}
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.02) 100%);
+  border-left-color: #38BDF8;
+  color: #F8FAFC;
+}
+
+/* Chord Slot Styling */
+.chord-slot {
+  background: linear-gradient(180deg, #16213A 0%, #0F172A 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: all 0.12s ease;
+}
+.chord-slot:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(180deg, #1D2C4D 0%, #131E36 100%);
+}
+.chord-slot.active-playhead {
+  border-color: #38BDF8;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(14, 116, 144, 0.22) 100%);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35), inset 0 0 8px rgba(56, 189, 248, 0.25);
+  color: #FFFFFF;
+}
+
+/* Plans Ambient Spotlight & Acoustic Dot-Grid */
+.plans-ambient-stage {
+  background-color: #0B1324;
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.16) 0%, transparent 52%),
+    radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+    radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+
+/* Custom Range Sliders */
+input[type="range"] {
+  -webkit-appearance: none;
+  background: #070D19;
+  height: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #38BDF8;
+  border: 2px solid #0B1324;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+}
+input[type="range"].gold-slider::-webkit-slider-thumb {
+  background: #D4AF37;
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #070D19;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+/* Live Analyze Progress Bar & Shimmer */
+@keyframes analyzeShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.analyze-bar-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--accent-gold) 0%,
+    #FDE047 35%,
+    var(--accent-cyan) 70%,
+    var(--accent-gold) 100%
+  );
+  background-size: 200% 100%;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
+  animation: analyzeShimmer 2.2s linear infinite;
+}
