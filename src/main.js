@@ -1050,25 +1050,32 @@ function bindEvents() {
   };
 
   const legalContents = {
-    Terms: `
-      <p><strong class="text-slate-100">1. Personal &amp; Educational Use:</strong> ChordyV ACE Studio is designed for private practice, music transcription, harmonic study, and arrangement preparation.</p>
-      <p><strong class="text-slate-100">2. User Content Responsibility:</strong> You confirm that you hold the necessary rights or permissions for any audio files uploaded. Redistribution or commercial resale of separated stems from copyrighted recordings is prohibited.</p>
-      <p><strong class="text-slate-100">3. Service Limits &amp; Credits:</strong> Free Trial (2 credits per Google account) supports tracks up to <strong>4 minutes</strong> (preview stems). Pro Studio credits unlock tracks up to <strong>8 minutes</strong> and full 6-stem + Minus One MP3 downloads.</p>
-    `,
-    Privacy: `
-      <p><strong class="text-sky-400">1. Automatic 2-Hour Purge:</strong> Uploaded audio files and separated 6-stem tracks are stored temporarily on cloud processing servers and are <strong>automatically and permanently deleted after 2 hours</strong>.</p>
-      <p><strong class="text-sky-400">2. No Model Training:</strong> Your uploaded recordings are processed strictly to generate your chord grid and stems—they are never shared, published, or used to train AI models.</p>
-      <p><strong class="text-sky-400">3. Google Sign-In Data:</strong> We only use your Google account email, name, and profile picture to authenticate your studio session and keep your scan credit balance synced.</p>
-    `,
-    Support: `
-      <p>Need help with <strong class="text-amber-300">credit top-ups</strong>, audio scan issues, or billing inquiries?</p>
-      <p class="recessed-well p-3 rounded-lg border border-slate-700/70">
-        <span class="block text-[10px] font-mono-tech uppercase text-slate-400 mb-1">Official Support Email</span>
-        <a href="mailto:masprodios.chordyv@gmail.com" class="text-sky-400 hover:text-sky-300 font-mono-tech font-bold underline">masprodios.chordyv@gmail.com</a>
-      </p>
-      <p class="text-[11px] text-slate-400">Tip: Include your <strong>Session ID</strong> (shown at the top of the grid) or your <strong>Google Account Email</strong> when reporting an issue so we can assist you faster.</p>
-    `,
-  };
+  Terms: `
+    <p><strong class="text-slate-100">1. Personal &amp; Educational Use:</strong> ChordyV ACE Studio is designed for private practice, music transcription, harmonic study, and arrangement preparation.</p>
+    <p><strong class="text-slate-100">2. User Content Responsibility:</strong> You confirm that you hold the necessary rights or permissions for any audio files uploaded. Redistribution or commercial resale of separated stems from copyrighted recordings is prohibited.</p>
+    <p><strong class="text-slate-100">3. Service Limits &amp; Credits:</strong> Free Trial (2 credits per Google account) supports tracks up to <strong>4 minutes</strong> (preview stems). Pro Studio credits unlock tracks up to <strong>8 minutes</strong> and full 6-stem + Minus One MP3 downloads.</p>
+    <p><strong class="text-slate-100">4. Payment &amp; Pricing Terms:</strong> All scan credits are sold as one-time top-up purchases (not recurring subscriptions) in the currency displayed at checkout. Credits are added to your account immediately after payment confirmation.</p>
+    <p><strong class="text-slate-100">5. Refund &amp; Cancellation Policy:</strong> Due to the digital nature of audio processing credits, all completed purchases are <strong>non-refundable</strong> once credits have been delivered or used. Refunds or credit replacements are only considered in the event of a verified technical failure on our end. To request assistance, please contact us within 7 days of the transaction.</p>
+    <p><strong class="text-slate-100">6. Merchant Information &amp; Support:</strong> ChordyV ACE Studio is operated from Bandung, Indonesia. For billing, technical, or policy inquiries, please contact <a href="mailto:masprodios.chordyv@gmail.com" class="text-sky-400 hover:text-sky-300 underline">masprodios.chordyv@gmail.com</a>.</p>
+    <p><strong class="text-slate-100">7. Governing Law:</strong> These terms are governed by and construed in accordance with the laws of the Republic of Indonesia.</p>
+  `,
+  Privacy: `
+    <p><strong class="text-sky-400">1. Automatic 2-Hour Purge:</strong> Uploaded audio files and separated 6-stem tracks are stored temporarily on cloud processing servers and are <strong>automatically and permanently deleted after 2 hours</strong>.</p>
+    <p><strong class="text-sky-400">2. No Model Training:</strong> Your uploaded recordings are processed strictly to generate your chord grid and stems—they are never shared, published, or used to train AI models.</p>
+    <p><strong class="text-sky-400">3. Google Sign-In Data:</strong> We only use your Google account email, name, and profile picture to authenticate your studio session and keep your scan credit balance synced.</p>
+    <p><strong class="text-sky-400">4. Payment Processing &amp; Security:</strong> We do <strong>not</strong> collect or store your credit/debit card numbers or banking credentials. All payment transactions are processed securely through our third-party payment gateway partner (<strong>Midtrans</strong>).</p>
+    <p><strong class="text-sky-400">5. Data Retention &amp; Account Deletion:</strong> In addition to the automatic deletion of uploaded audio files within 2 hours, you may request the deletion of your account data (such as your Google account email and profile) at any time by emailing <a href="mailto:masprodios.chordyv@gmail.com" class="text-sky-400 hover:text-sky-300 underline">masprodios.chordyv@gmail.com</a>.</p>
+    <p><strong class="text-sky-400">6. Privacy Contact:</strong> If you have any questions regarding how your data is handled, please reach out to us at <a href="mailto:masprodios.chordyv@gmail.com" class="text-sky-400 hover:text-sky-300 underline">masprodios.chordyv@gmail.com</a>.</p>
+  `,
+  Support: `
+    <p>Need help with <strong class="text-amber-300">credit top-ups</strong>, audio scan issues, or billing inquiries?</p>
+    <p class="recessed-well p-3 rounded-lg border border-slate-700/70">
+      <span class="block text-[10px] font-mono-tech uppercase text-slate-400 mb-1">Official Support Email</span>
+      <a href="mailto:masprodios.chordyv@gmail.com" class="text-sky-400 hover:text-sky-300 font-mono-tech font-bold underline">masprodios.chordyv@gmail.com</a>
+    </p>
+    <p class="text-[11px] text-slate-400">Tip: Include your <strong>Session ID</strong> (shown at the top of the grid) or your <strong>Google Account Email</strong> when reporting an issue so we can assist you faster.</p>
+  `,
+};
 
   document.querySelectorAll('[data-legal]').forEach((btn) => {
     btn.onclick = () => {
