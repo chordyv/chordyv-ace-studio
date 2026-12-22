@@ -996,6 +996,14 @@ function bindEvents() {
     a.download = `${state.trackTitle.replace(/\.[^/.]+$/, '')}_ChordyV.txt`;
     a.click();
   };
+  document.getElementById('btnSendToEditor').onclick = () => {
+    const chordText = document.getElementById('extractedTextArea').value.trim();
+    if (!chordText) return;
+
+    const encoded = btoa(unescape(encodeURIComponent(chordText)));
+    window.open(`https://app.chordyv.com/#import=${encoded}`, '_blank', 'noopener');
+    document.getElementById('copyFeedback').textContent = '✓ Sent to Web Studio!';
+  };
 
   document.getElementById('btnToggleEditGrid').onclick = () => {
     state.isEditMode = !state.isEditMode;
@@ -1115,12 +1123,53 @@ function bindEvents() {
 }
 
 // --- MIDTRANS CHECKOUT HANDLER ---
+// --- AUTO-DETECT REGION & DUAL PAYMENT HANDLER (MIDTRANS / GLOBAL) ---
+const GLOBAL_CHECKOUT_URLS = {
+  // Nanti ganti dengan link checkout asli dari Lemon Squeezy / Paddle
+  gig: 'https://checkout.chordyv.com/gig-pack',
+  producer: 'https://checkout.chordyv.com/producer-pack',
+};
+
+function detectIndonesiaRegion() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return ['Asia/Jakarta', 'Asia/Pontianak', 'Asia/Makassar', 'Asia/Jayapura'].includes(tz);
+  } catch {
+    return true; // default lokal kalau browser tidak expose timezone
+  }
+}
+
+// Mode aktif: true = Indonesia (Midtrans), false = Global (Lemon Squeezy / Paddle)
+let useLocalPayment = detectIndonesiaRegion();
+
+function syncPaymentModeUI() {
+  const gigSwitch = document.getElementById('btnSwitchGigPack');
+  const prodSwitch = document.getElementById('btnSwitchProducerPack');
+  const labelText = useLocalPayment
+    ? 'Using an international card? Pay globally'
+    : 'Di Indonesia? Bayar pakai QRIS / VA';
+
+  if (gigSwitch) gigSwitch.textContent = labelText;
+  if (prodSwitch) prodSwitch.textContent = labelText;
+}
+
 async function handleBuyPackage(packageId, btnEl) {
   if (!state.idToken) {
     alert('Silakan Sign In dengan akun Google terlebih dahulu sebelum membeli kredit.');
     return;
   }
 
+  // Jika mode Global aktif (auto-detect luar negeri atau user klik switch manual)
+  if (!useLocalPayment) {
+    const globalUrl = GLOBAL_CHECKOUT_URLS[packageId];
+    const emailParam = state.userProfile?.email
+      ? `?checkout[email]=${encodeURIComponent(state.userProfile.email)}`
+      : '';
+    window.open(`${globalUrl}${emailParam}`, '_blank', 'noopener,noreferrer');
+    return;
+  }
+
+  // Mode Lokal: Midtrans Snap
   const origText = btnEl.textContent;
   btnEl.disabled = true;
   btnEl.textContent = 'PREPARING CHECKOUT...';
@@ -1161,10 +1210,20 @@ document.getElementById('btnBuyProducerPack')?.addEventListener('click', (e) => 
   handleBuyPackage('producer', e.currentTarget);
 });
 
+// Fallback manual: ganti mode pembayaran tanpa perlu reload
+function togglePaymentRegion() {
+  useLocalPayment = !useLocalPayment;
+  syncPaymentModeUI();
+}
+
+document.getElementById('btnSwitchGigPack')?.addEventListener('click', togglePaymentRegion);
+document.getElementById('btnSwitchProducerPack')?.addEventListener('click', togglePaymentRegion);
+
 // --- INIT ---
 bindEvents();
 initGoogleSignIn();
 drawWaveform();
 renderChordGrid();
 renderStems();
+syncPaymentModeUI();
 refreshQuotaFromBackend();
