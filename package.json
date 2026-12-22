@@ -10,6 +10,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "gh-pages": "^6.3.0",
     "tailwindcss": "^4.3.5",
     "terser": "^5.51.4",
     "vite": "^8.4.0"
