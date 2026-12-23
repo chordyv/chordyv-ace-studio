@@ -1182,13 +1182,13 @@ async function handleBuyPackage(packageId, btnEl) {
       onSuccess: async () => {
         await new Promise((r) => setTimeout(r, 1500));
         await refreshQuotaFromBackend();
-        alert('Pembayaran berhasil! Saldo kredit dan status PRO STUDIO kamu sudah aktif.');
+        alert('Payment successful! Your credit balance and PRO STUDIO status are now active.');
       },
       onPending: () => {
-        alert('Menunggu pembayaran selesai. Saldo kredit akan otomatis masuk begitu transaksi lunas.');
+        alert('Waiting for payment to complete. Your credits will be added automatically once the transaction is settled.');
       },
       onError: () => {
-        alert('Pembayaran gagal atau dibatalkan.');
+        alert('Payment failed or was canceled.');
       },
       onClose: async () => {
         await refreshQuotaFromBackend();
