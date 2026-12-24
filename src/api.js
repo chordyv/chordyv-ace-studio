@@ -183,7 +183,7 @@ export function loadMidtransSnapScript(clientKey, isProduction = false) {
       : 'https://app.sandbox.midtrans.com/snap/snap.js';
     script.setAttribute('data-client-key', clientKey);
     script.onload = () => resolve(window.snap);
-    script.onerror = () => reject(new Error('Gagal memuat popup pembayaran Midtrans.'));
+    script.onerror = () => reject(new Error('Failed to load Midtrans payment popup.'));
     document.head.appendChild(script);
   });
 }

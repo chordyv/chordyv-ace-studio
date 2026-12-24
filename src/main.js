@@ -1125,7 +1125,7 @@ function bindEvents() {
 // --- MIDTRANS CHECKOUT HANDLER ---
 // --- AUTO-DETECT REGION & DUAL PAYMENT HANDLER (MIDTRANS / GLOBAL) ---
 const GLOBAL_CHECKOUT_URLS = {
-  // Nanti ganti dengan link checkout asli dari Lemon Squeezy / Paddle
+  // Nanti ganti dengan link checkout asli dari Dodo Payments / Lemon Squeezy
   gig: 'https://checkout.chordyv.com/gig-pack',
   producer: 'https://checkout.chordyv.com/producer-pack',
 };
@@ -1133,33 +1133,48 @@ const GLOBAL_CHECKOUT_URLS = {
 function detectIndonesiaRegion() {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    return ['Asia/Jakarta', 'Asia/Pontianak', 'Asia/Makassar', 'Asia/Jayapura'].includes(tz);
+    return [
+      'Asia/Jakarta',
+      'Asia/Pontianak',
+      'Asia/Makassar',
+      'Asia/Ujung_Pandang',
+      'Asia/Jayapura',
+      'Asia/Bangkok', // Fix umum untuk Windows UTC+7 (Bangkok, Hanoi, Jakarta)
+    ].includes(tz);
   } catch {
-    return true; // default lokal kalau browser tidak expose timezone
+    return true;
   }
 }
 
-// Mode aktif: true = Indonesia (Midtrans), false = Global (Lemon Squeezy / Paddle)
+// Mode aktif: true = Indonesia (Midtrans), false = Global
 let useLocalPayment = detectIndonesiaRegion();
 
 function syncPaymentModeUI() {
+  const gigBtn = document.getElementById('btnBuyGigPack');
+  const prodBtn = document.getElementById('btnBuyProducerPack');
   const gigSwitch = document.getElementById('btnSwitchGigPack');
   const prodSwitch = document.getElementById('btnSwitchProducerPack');
-  const labelText = useLocalPayment
-    ? 'Using an international card? Pay globally'
-    : 'Di Indonesia? Bayar pakai QRIS / VA';
 
-  if (gigSwitch) gigSwitch.textContent = labelText;
-  if (prodSwitch) prodSwitch.textContent = labelText;
+  if (useLocalPayment) {
+    if (gigBtn) gigBtn.textContent = 'TOP-UP 15 CREDITS (QRIS / VA)';
+    if (prodBtn) prodBtn.textContent = 'TOP-UP 50 CREDITS (QRIS / VA)';
+    if (gigSwitch) gigSwitch.textContent = 'Using an international card? Pay globally';
+    if (prodSwitch) prodSwitch.textContent = 'Using an international card? Pay globally';
+  } else {
+    if (gigBtn) gigBtn.textContent = 'TOP-UP 15 CREDITS (GLOBAL CARD)';
+    if (prodBtn) prodBtn.textContent = 'TOP-UP 50 CREDITS (GLOBAL CARD)';
+    if (gigSwitch) prodSwitch.textContent = 'In Indonesia? Pay with QRIS / VA';
+    if (prodSwitch) prodSwitch.textContent = 'In Indonesia? Pay with QRIS / VA';
+  }
 }
 
 async function handleBuyPackage(packageId, btnEl) {
   if (!state.idToken) {
-    alert('Silakan Sign In dengan akun Google terlebih dahulu sebelum membeli kredit.');
+    alert('Please sign in with your Google account first before purchasing credits.');
     return;
   }
 
-  // Jika mode Global aktif (auto-detect luar negeri atau user klik switch manual)
+  // Jika mode Global aktif
   if (!useLocalPayment) {
     const globalUrl = GLOBAL_CHECKOUT_URLS[packageId];
     const emailParam = state.userProfile?.email
