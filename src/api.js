@@ -187,3 +187,19 @@ export function loadMidtransSnapScript(clientKey, isProduction = false) {
     document.head.appendChild(script);
   });
 }
+
+export async function createDodoCheckout(token, packageId) {
+  const res = await fetch(`${API_BASE}/billing/dodo/create-checkout`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ package_id: packageId }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.detail || `Failed to create global checkout (${res.status})`);
+  }
+  return data;
+}

@@ -12,6 +12,7 @@ import {
   getStemStreamUrl,
   createTopupTransaction,
   loadMidtransSnapScript,
+  createDodoCheckout,
 } from './api.js';
 import { StudioAudioEngine } from './audioEngine.js';
 import {
@@ -1174,21 +1175,24 @@ async function handleBuyPackage(packageId, btnEl) {
     return;
   }
 
-  // Jika mode Global aktif
-  if (!useLocalPayment) {
-    const globalUrl = GLOBAL_CHECKOUT_URLS[packageId];
-    const emailParam = state.userProfile?.email
-      ? `?checkout[email]=${encodeURIComponent(state.userProfile.email)}`
-      : '';
-    window.open(`${globalUrl}${emailParam}`, '_blank', 'noopener,noreferrer');
-    return;
-  }
-
-  // Mode Lokal: Midtrans Snap
   const origText = btnEl.textContent;
   btnEl.disabled = true;
   btnEl.textContent = 'PREPARING CHECKOUT...';
 
+  // Mode Global: Dodo Payments
+  if (!useLocalPayment) {
+    try {
+      const checkout = await createDodoCheckout(state.idToken, packageId);
+      window.location.href = checkout.checkout_url;
+    } catch (err) {
+      alert(`Checkout Error: ${err.message}`);
+      btnEl.disabled = false;
+      btnEl.textContent = origText;
+    }
+    return;
+  }
+
+  // Mode Lokal: Midtrans Snap
   try {
     const tx = await createTopupTransaction(state.idToken, packageId);
     const snap = await loadMidtransSnapScript(tx.client_key, tx.is_production);
